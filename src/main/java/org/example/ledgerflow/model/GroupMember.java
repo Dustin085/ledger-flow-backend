@@ -2,7 +2,6 @@ package org.example.ledgerflow.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import java.io.Serializable;
 
 // 2. 定義實體類別
 @Entity
