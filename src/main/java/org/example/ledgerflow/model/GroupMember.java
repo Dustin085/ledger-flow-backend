@@ -2,29 +2,43 @@ package org.example.ledgerflow.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import java.time.LocalDateTime;
 
 // 2. 定義實體類別
 @Entity
-@Table(name = "group_member")
+@Table(
+        name = "group_member",
+        // 宣告聯合唯一約束，同一群組不會有重複的人，同一人不能重複加入同一群組。
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uc_member_group",
+                        columnNames = {"member_id", "group_id"}
+                )
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class GroupMember {
-    @EmbeddedId
-    private GroupMemberId id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("groupId") // 對應 GroupMemberId 中的 groupId
-    @JoinColumn(name = "group_id")
+    @JoinColumn(name = "group_id", nullable = false)
     private Group group;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("memberId") // 對應 GroupMemberId 中的 memberId
-    @JoinColumn(name = "member_id")
+    @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
     @Column(length = 50)
     private String role; // 例如: 'admin', 'editor'
+
+    @CreationTimestamp
+    @Column(name = "joined_at", updatable = false)
+    private LocalDateTime joinedAt;
 }
