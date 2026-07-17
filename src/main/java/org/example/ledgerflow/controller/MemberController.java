@@ -1,6 +1,7 @@
 package org.example.ledgerflow.controller;
 
 import jakarta.validation.Valid;
+import org.example.ledgerflow.dto.ErrorResponse;
 import org.example.ledgerflow.dto.LoginRequest;
 import org.example.ledgerflow.dto.RegisterRequest;
 import org.example.ledgerflow.model.Member;
@@ -30,7 +31,7 @@ public class MemberController {
      * */
     @PostMapping("/register")
     public ResponseEntity<?> registerMember(@Valid @RequestBody RegisterRequest request) {
-        try{
+        try {
             // 利用 DTO 加上驗證，安全方便
             Member registerMember = memberService.register(
                     request.getEmail(),
@@ -38,22 +39,26 @@ public class MemberController {
                     request.getName()
             );
             return ResponseEntity.ok(registerMember);
-        }catch (RuntimeException e){
-            Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put("error", e.getMessage());
-            return ResponseEntity.badRequest().body(errorResponse);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
         }
     }
 
     /*
      *  登入 API 接口
      * */
-//    @PostMapping("/login")
-//    public ResponseEntity<?> loginMember(@Valid @RequestBody LoginRequest request){
-//        try{
-//
-//        } catch (RuntimeException e) {
-//
-//        }
-//    }
+    @PostMapping("/login")
+    public ResponseEntity<?> loginMember(@Valid @RequestBody LoginRequest request) {
+        try {
+            String token = memberService.login(request.getEmail(), request.getPassword());
+
+            Map<String, String> response = new HashMap<>();
+            response.put("token", token);
+            response.put("message", "登入成功");
+
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(401).body(new ErrorResponse(e.getMessage()));
+        }
+    }
 }
