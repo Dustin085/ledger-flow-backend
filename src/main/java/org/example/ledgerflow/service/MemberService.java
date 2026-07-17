@@ -4,6 +4,7 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import org.example.ledgerflow.model.Member;
 import org.example.ledgerflow.repository.MemberRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.stereotype.Service;
 
@@ -15,8 +16,9 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
 
-    // JWT 密鑰，之後改成使用環境變數
-    private final String JWT_SECRET = "LedgerFlowSecretKey1234567890";
+    // JWT 密鑰，透過 @Value 讀取 application.yml 裡面的配置
+    @Value("${app.jwt.secret}")
+    private String JWT_SECRET;
 
     // 建構子注入 memberRepository
     public MemberService(MemberRepository memberRepository) {
