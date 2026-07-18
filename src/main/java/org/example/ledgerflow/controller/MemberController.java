@@ -2,8 +2,8 @@ package org.example.ledgerflow.controller;
 
 import jakarta.validation.Valid;
 import org.example.ledgerflow.dto.ErrorResponse;
-import org.example.ledgerflow.dto.LoginRequest;
-import org.example.ledgerflow.dto.RegisterRequest;
+import org.example.ledgerflow.dto.auth.LoginRequest;
+import org.example.ledgerflow.dto.auth.RegisterRequest;
 import org.example.ledgerflow.model.Member;
 import org.example.ledgerflow.service.MemberService;
 import org.springframework.http.ResponseEntity;
