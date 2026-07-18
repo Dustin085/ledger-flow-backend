@@ -3,6 +3,7 @@ package org.example.ledgerflow.controller;
 import jakarta.validation.Valid;
 import org.example.ledgerflow.dto.ErrorResponse;
 import org.example.ledgerflow.dto.auth.LoginRequest;
+import org.example.ledgerflow.dto.auth.MemberResponse;
 import org.example.ledgerflow.dto.auth.RegisterRequest;
 import org.example.ledgerflow.model.Member;
 import org.example.ledgerflow.service.MemberService;
@@ -30,15 +31,16 @@ public class MemberController {
      *  註冊 API 接口，利用 @Valid 驗證 前端傳送過來的 DTO
      * */
     @PostMapping("/register")
+    // 利用 DTO 加上驗證，安全方便
     public ResponseEntity<?> registerMember(@Valid @RequestBody RegisterRequest request) {
         try {
-            // 利用 DTO 加上驗證，安全方便
-            Member registerMember = memberService.register(
-                    request.getEmail(),
-                    request.getPassword(),
-                    request.getName()
+            // 回傳 MemberResponse 防止 password 被外洩
+            MemberResponse response = memberService.register(
+                    request.email(),
+                    request.password(),
+                    request.name()
             );
-            return ResponseEntity.ok(registerMember);
+            return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
         }
@@ -50,7 +52,7 @@ public class MemberController {
     @PostMapping("/login")
     public ResponseEntity<?> loginMember(@Valid @RequestBody LoginRequest request) {
         try {
-            String token = memberService.login(request.getEmail(), request.getPassword());
+            String token = memberService.login(request.email(), request.password());
 
             Map<String, String> response = new HashMap<>();
             response.put("token", token);
