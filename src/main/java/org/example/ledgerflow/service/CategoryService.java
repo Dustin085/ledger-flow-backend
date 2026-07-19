@@ -29,10 +29,19 @@ public class CategoryService {
     }
 
     /*
-     *  利用 categoryId 撈出 category
+     *  撈出 category entity => 供其他 service 使用
+     * */
+    public Category getCategoryEntity(Integer id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("找不到此分類"));
+    }
+
+    /*
+     *  撈出 category 並轉換成 CategoryResponse => API 回傳用
      * */
     public CategoryResponse getCategoryById(Integer id) {
-        Category category = categoryRepository.getReferenceById(id);
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("找不到此分類"));
         return convertToResponse(category);
     }
 

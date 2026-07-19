@@ -2,6 +2,8 @@ package org.example.ledgerflow.service;
 
 import org.example.ledgerflow.dto.record.CreateRecordRequest;
 import org.example.ledgerflow.dto.record.RecordResponse;
+import org.example.ledgerflow.model.Category;
+import org.example.ledgerflow.model.Group;
 import org.example.ledgerflow.repository.RecordRepository;
 import org.springframework.stereotype.Service;
 import org.example.ledgerflow.model.Record;
@@ -12,9 +14,17 @@ import java.util.stream.Collectors;
 @Service
 public class RecordService {
     private final RecordRepository recordRepository;
+    private final CategoryService categoryService;
+    private final GroupService groupService;
 
-    public RecordService(RecordRepository recordRepository) {
+    public RecordService(
+            RecordRepository recordRepository,
+            CategoryService categoryService,
+            GroupService groupService
+    ) {
         this.recordRepository = recordRepository;
+        this.categoryService = categoryService;
+        this.groupService = groupService;
     }
 
     /*
@@ -23,9 +33,13 @@ public class RecordService {
     public RecordResponse createRecord(CreateRecordRequest dto) {
         Record record = new Record();
 
-        // 檢查 groud_id 是否存在
+        // 利用 groupService 撈出 Group Entity
+        Group group = groupService.getGroupEntity(dto.groupId());
+        record.setGroup(group);
 
-        // 檢查 category_id 是否存在
+        // 利用 categoryService 撈出 Category Entity
+        Category category = categoryService.getCategoryEntity(dto.categoryId());
+        record.setCategory(category);
 
         record.setTitle(dto.title());
         record.setAmount(dto.amount());
@@ -40,16 +54,9 @@ public class RecordService {
      * */
     public List<RecordResponse> getRecordsByGroup(Integer groupId) {
         return recordRepository.findByGroupId(groupId).stream()
-                .map(record -> new RecordResponse(
-                        record.getId(),
-                        record.getAmount(),
-                        record.getTitle(),
-                        groupId, // 暫代
-                        "測試分類", // 暫代
-                        groupId,
-                        record.getCreatedAt(),
-                        record.getUpdatedAt()
-                ))
+                // this::funcName => 明確表示我要傳遞方法(Method Reference)，
+                // Java 不像 JS 可以直接使用 this.funcName 取得函式本身(function object)
+                .map(this::convertToResponse)
                 .collect(Collectors.toList());
     }
 
