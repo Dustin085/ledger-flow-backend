@@ -6,6 +6,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -41,6 +42,20 @@ public class Record {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "group_id", nullable = false)
     private Group group;
+
+    // 紀錄實際發生的時間
+    @Column(name = "record_date", nullable = false)
+    private LocalDate recordDate;
+
+    // 由哪個使用者建立
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by", nullable = false)
+    private Member createdBy;
+
+    // 最後一個修改的使用者，初建立時應填入與 createdBy 相同的使用者
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "updated_by", nullable = false)
+    private Member updatedBy;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

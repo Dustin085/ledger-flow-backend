@@ -27,6 +27,14 @@ public class MemberService {
     }
 
     /*
+     *  取得 Member Entity => 內部使用
+     * */
+    public Member getMemberEntity(Integer id) {
+        return memberRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("找不到使用者"));
+    }
+
+    /*
      *  會員註冊邏輯
      * */
     public MemberResponse register(String email, String password, String name) {

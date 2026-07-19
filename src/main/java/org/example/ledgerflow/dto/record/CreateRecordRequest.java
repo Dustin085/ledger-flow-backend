@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 // DTO: 限定前端建立 record 時提交的資料格式
 public record CreateRecordRequest(
@@ -20,6 +21,13 @@ public record CreateRecordRequest(
         String title,
 
         @NotNull(message = "必須指定分類")
-        Integer categoryId
+        Integer categoryId,
+
+        @NotNull(message = "必須指定紀錄時間")
+        LocalDate recordDate,
+
+        // auth guard 完成之前先直接傳入
+        @NotNull(message = "auth guard 完成之前請直接填入建立者 id")
+        Integer createdById
 ) {
 }

@@ -4,6 +4,7 @@ import org.example.ledgerflow.dto.record.CreateRecordRequest;
 import org.example.ledgerflow.dto.record.RecordResponse;
 import org.example.ledgerflow.model.Category;
 import org.example.ledgerflow.model.Group;
+import org.example.ledgerflow.model.Member;
 import org.example.ledgerflow.repository.RecordRepository;
 import org.springframework.stereotype.Service;
 import org.example.ledgerflow.model.Record;
@@ -16,15 +17,18 @@ public class RecordService {
     private final RecordRepository recordRepository;
     private final CategoryService categoryService;
     private final GroupService groupService;
+    private final MemberService memberService;
 
     public RecordService(
             RecordRepository recordRepository,
             CategoryService categoryService,
-            GroupService groupService
+            GroupService groupService,
+            MemberService memberService
     ) {
         this.recordRepository = recordRepository;
         this.categoryService = categoryService;
         this.groupService = groupService;
+        this.memberService = memberService;
     }
 
     /*
@@ -32,6 +36,11 @@ public class RecordService {
      * */
     public RecordResponse createRecord(CreateRecordRequest dto) {
         Record record = new Record();
+
+        // 利用 memberService 撈出 建立者的 Entity
+        Member createdByMember = memberService.getMemberEntity(dto.createdById());
+        record.setCreatedBy(createdByMember);
+        record.setUpdatedBy(createdByMember);
 
         // 利用 groupService 撈出 Group Entity
         Group group = groupService.getGroupEntity(dto.groupId());
@@ -41,8 +50,10 @@ public class RecordService {
         Category category = categoryService.getCategoryEntity(dto.categoryId());
         record.setCategory(category);
 
+
         record.setTitle(dto.title());
         record.setAmount(dto.amount());
+        record.setRecordDate(dto.recordDate());
 
         Record savedRecord = recordRepository.save(record);
 
@@ -71,6 +82,11 @@ public class RecordService {
                 record.getCategory().getId(),
                 record.getCategory().getName(),
                 record.getGroup().getId(),
+                record.getCreatedBy().getId(),
+                record.getCreatedBy().getName(),
+                record.getUpdatedBy().getId(),
+                record.getUpdatedBy().getName(),
+                record.getRecordDate(),
                 record.getCreatedAt(),
                 record.getUpdatedAt()
         );
