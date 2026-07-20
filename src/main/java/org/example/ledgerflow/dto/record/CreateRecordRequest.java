@@ -24,10 +24,10 @@ public record CreateRecordRequest(
         Integer categoryId,
 
         @NotNull(message = "必須指定紀錄時間")
-        LocalDate recordDate,
+        LocalDate recordDate
 
         // auth guard 完成之前先直接傳入
-        @NotNull(message = "auth guard 完成之前請直接填入建立者 id")
-        Integer createdById
+//        @NotNull(message = "auth guard 完成之前請直接填入建立者 id")
+//        Integer createdById
 ) {
 }

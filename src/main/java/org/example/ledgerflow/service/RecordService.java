@@ -34,11 +34,11 @@ public class RecordService {
     /*
      *  在特定群組新增一筆 record
      * */
-    public RecordResponse createRecord(CreateRecordRequest dto) {
+    public RecordResponse createRecord(CreateRecordRequest dto, Integer currentMemberId) {
         Record record = new Record();
 
         // 利用 memberService 撈出 建立者的 Entity
-        Member createdByMember = memberService.getMemberEntity(dto.createdById());
+        Member createdByMember = memberService.getMemberEntity(currentMemberId);
         record.setCreatedBy(createdByMember);
         record.setUpdatedBy(createdByMember);
 

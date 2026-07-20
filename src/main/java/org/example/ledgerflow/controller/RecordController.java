@@ -25,9 +25,12 @@ public class RecordController {
      *  在特定群組內，新增一筆 record
      * */
     @PostMapping
-    public ResponseEntity<?> createRecord(@Valid @RequestBody CreateRecordRequest request) {
+    public ResponseEntity<?> createRecord(
+            @Valid @RequestBody CreateRecordRequest request,
+            @RequestAttribute("currentMemberId") Integer currentMemberId
+    ) {
         try {
-            RecordResponse response = recordService.createRecord(request);
+            RecordResponse response = recordService.createRecord(request, currentMemberId);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
