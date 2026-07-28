@@ -28,7 +28,7 @@ public class MemberController {
     }
 
     /*
-     *  註冊 API 接口，利用 @Valid 驗證 前端傳送過來的 DTO
+     *  註冊會員 API 接口，利用 @Valid 驗證 前端傳送過來的 DTO
      * */
     @PostMapping("/register")
     // 利用 DTO 加上驗證，安全方便

@@ -1,6 +1,7 @@
 package org.example.ledgerflow.service;
 
 import org.example.ledgerflow.dto.group.AddGroupMemberRequest;
+import org.example.ledgerflow.dto.group.GroupMemberResponse;
 import org.example.ledgerflow.model.Group;
 import org.example.ledgerflow.model.GroupMember;
 import org.example.ledgerflow.model.Member;
@@ -30,7 +31,7 @@ public class GroupMemberService {
      *  新增群組成員(GroupMember)
      * */
     @Transactional
-    public GroupMember addGroupMember(AddGroupMemberRequest dto, Integer currentMemberId) {
+    public GroupMemberResponse addGroupMember(AddGroupMemberRequest dto, Integer currentMemberId) {
         // 不可新增 OWNER
         if (dto.role() == RoleType.OWNER) {
             throw new RuntimeException("不可新增群組擁有者");
@@ -40,12 +41,7 @@ public class GroupMemberService {
         // 理論上禁止加入自己的操作應該會被下面的 "已經是群組成員" 擋下
         // 不過加入這段會讓意圖更明確
         if (currentMemberId.equals(dto.memberId())) {
-            throw new RuntimeException("您已經是該群組成員，無法重新新增自己");
-        }
-
-        // 確認 想加入的 member 是不是已經在群組內了
-        if (groupMemberRepository.existsByGroupIdAndMemberId(dto.groupId(), dto.memberId())) {
-            throw new RuntimeException("想加入的成員已經是群組成員");
+            throw new RuntimeException("禁止將自己加入群組");
         }
 
         // 確認 current member 是否在群組內
@@ -60,6 +56,11 @@ public class GroupMemberService {
             throw new RuntimeException("權限不足");
         }
 
+        // 確認 想加入的 member 是不是已經在群組內了
+        if (groupMemberRepository.existsByGroupIdAndMemberId(dto.groupId(), dto.memberId())) {
+            throw new RuntimeException("想加入的成員已經是群組成員");
+        }
+
         // 建立新的 GroupMember Entity
         Group group = groupService.getGroupEntity(dto.groupId());
         Member member = memberService.getMemberEntity(dto.memberId());
@@ -70,6 +71,21 @@ public class GroupMemberService {
                 .build();
 
         // 將新 GroupMember 放入資料表內
-        return groupMemberRepository.save(newGroupMember);
+        GroupMember savedGroupMember = groupMemberRepository.save(newGroupMember);
+
+        return convertToResponse(savedGroupMember);
+    }
+
+    private GroupMemberResponse convertToResponse(GroupMember groupMember) {
+        return new GroupMemberResponse(
+                groupMember.getId(),
+                groupMember.getGroup().getId(),
+                groupMember.getGroup().getName(),
+                groupMember.getMember().getId(),
+                groupMember.getMember().getName(),
+                groupMember.getMember().getEmail(),
+                groupMember.getRole(),
+                groupMember.getJoinedAt()
+        );
     }
 }
